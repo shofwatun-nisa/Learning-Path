@@ -1,0 +1,38 @@
+[
+    {
+        "nama": "tania",
+        "NIM": "6325",
+        "physics": 43,
+        "math": 75
+    },
+    {
+        "nama": "kaila",
+        "NIM": "532",
+        "physics": 84,
+        "math": 75
+    },
+    {
+        "nama": "ojan",
+        "NIM": "5362",
+        "physics": 84,
+        "math": 59
+    },
+    {
+        "nama": "laila",
+        "NIM": "53216",
+        "physics": 73,
+        "math": 94
+    },
+    {
+        "nama": "kaka",
+        "NIM": "124",
+        "physics": 97,
+        "math": 59
+    },
+    {
+        "nama": "laila",
+        "NIM": "276",
+        "physics": 53,
+        "math": 47
+    }
+]
