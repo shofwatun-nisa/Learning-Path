@@ -1,5 +1,5 @@
 import datetime 
-from datetime import datetime, date, time, timedelta
+from datetime import datetime, date, timedelta
 def fitur():
     while True: 
         print("=== SISTEM MANAJEMEN PERPUSTAKAAN ===")
@@ -11,13 +11,15 @@ def fitur():
             pilih = int(input("Masukkan pilihan menu(1-4): "))
         except ValueError:
             print("Anda hanya dapat memasukkan angka (1-4)")
+            continue
         if pilih == 1:
              manajemen_buku()
         elif pilih == 2: 
             manajemen_anggota()
         elif pilih == 3: 
             daftar_peminjaman()
-        #elif pilih == 4: #laporan()
+        elif pilih == 4:
+            print("OTW")#laporan()
         else:
             print("Pilihan tidak tersedia, silahkan ulang")
 
@@ -66,7 +68,7 @@ def manajemen_anggota():
              continue
          if pilih == 1:
              while True: 
-                 peminjaman = 0
+                 jumlah_peminjaman = 0
                  nama_member = input("Masukkan nama: ")
                  if nama_member and all(c.isalpha() or c.isspace() for c in nama_member):
                      print("Nama berhasil di input")
@@ -76,8 +78,9 @@ def manajemen_anggota():
              while True: 
                  try:
                      no_member = input("Masukkan No Telepon: ")
-                     if not no_member.isdigit:
+                     if not no_member.isdigit():
                          print("Hanya bisa mengisi angka")
+                         continue
                      if len(no_member) < 10:
                          print("No tidak boleh kurang dari 10 digit")
                          continue
@@ -94,7 +97,7 @@ def manajemen_anggota():
              }
          elif pilih == 2:
              print("-" * 40)
-             print(f'|{"No":<3}|{"Nama":<15}|{"Telepon":<15}|')
+             print(f'|{"No":<3}|{"Nama":<15}|{"Telepon":<15}|{data["peminjaman"]:<10}')
              print("-" * 40)
              for no, (id_anggota, data) in enumerate(anggota.items(), start=1):
                  print(f"|{no:<3}|{data['nama']:<15}|{data['telepon']:<15}|{data['peminjaman']:<10}")
@@ -115,6 +118,7 @@ def daftar_peminjaman():
              pilih = int(input("Masukkan pilihan: "))
         except ValueError:
             print("Anda hanya bisa memasukkan angka (1-3)")
+            continue
         if pilih == 1:
             peminjaman_buku()
         elif pilih == 2:
@@ -148,7 +152,7 @@ def tambah():
              continue
          break 
     print(f"Data buku {buku_baru} berhasil di tambahkan")
-    daftar_buku['id_buku'] = {
+    daftar_buku[id_buku] = {
               "judul": buku_baru,
               "penulis": penulis_baru,
               "tahun": tahun_baru,
@@ -157,13 +161,13 @@ def tambah():
 
 def tampil():
     print("-" * 40)    
-    print(f'|{"No":<3}|{"Judul":<10}|{"penulis":<10}|{"tahun":<10}|{"stok":<10}|')
+    print(f'|{"No":<3}|{"Judul":<15}|{"penulis":<15}|{"tahun":<10}|{"stok":<10}|')
     print("-" * 40)
     for no, (kode, buku) in enumerate(daftar_buku.items(), start=1):
-        print(f"|{no:<3}|{buku['judul']:<15}|{buku['penulis']:<15}|{buku['tahun']:<10}|{buku['stok']:<10}")
+        print(f"|{no:<3}|{buku['judul']:<15}|{buku['penulis']:<15}|{buku['tahun']:<10}|{buku['stok']:<10}|")
 
-hasil = []
 def cari():
+     hasil = []
      while True:
          print("== Pencarian Buku ==")
          print("1. Cari buku berdasarkan Judul ")
@@ -198,6 +202,7 @@ def cari():
             print("Tahun:", buku["tahun"])
             print("Stok:", buku["stok"])
             print("-" * 15)
+
              
 def hapus_buku():
     hapus = input("Masukkan judul buku yang ingin di hapus: ")
@@ -205,58 +210,131 @@ def hapus_buku():
     for id_buku, buku in daftar_buku.items():
          if buku["judul"] == hapus:
              id_hapus = id_buku 
+             judul_hapus = buku["judul"]
      
     if id_hapus:
          daftar_buku.pop(id_hapus)
-         print(f"Berhasil, buku {buku['judul']} telah dihapus")
+         print(f"Berhasil, buku {judul_hapus} telah dihapus")
     else:
          print("Data buku tidak ditemukan")
          
 riwayat = [
     {"anggota": "M001", "buku": "B001",
-     "tgl_pinjam": "01-12-2026", "tgl_kembali": None},]
+     "tgl_pinjam": datetime.strptime("01-12-2026", "%d-%m-%Y").date(), "tgl_kembali": None},]
 def peminjaman_buku():
     while True:
+         anggota_ditemukan = None 
          nama = input("Masukkan nama member: ")
          for id_anggota, member in anggota.items():
             if nama == member["nama"]:
                 print("Data anggota ditemukan") 
-                while True:
-                 if member["peminjaman"] <= 3:
-                    print("Batas peminjaman anda masih tersedia")
-                    break  
-                 else:
-                    print("Peminjaman anda telah mencapai batas maksimum")
-                    break  
-            else: 
-                 print("Data anggota tidak ditemukan")
-                 continue
-         break
+                anggota_ditemukan = (id_anggota, member)
+                break 
+         if not anggota_ditemukan:
+             print("Tidak ditemukan, coba lagi")
+             continue 
+         id_anggota, member = anggota_ditemukan 
+         if member.get("peminjaman", 0) >=3:
+             print("Peminjaman telah mencapai batas (3 buku)")
+             continue 
+         break 
+     
     while True: 
          judul_buku = input("Masukkan nama buku: ")
+         buku_ditemukan = None 
          for id_buku, buku in daftar_buku.items():
              if judul_buku == buku["judul"]:
                  print("Buku ditemukan") 
-                 for id_buku, buku in daftar_buku.items():
-                     if buku["stok"] <= 0:
-                         print("Stok buku habis")
-                         continue
-                     else:
-                         member["peminjaman"] += 1
-                         buku["stok"] -= 1
-                         tgl_pinjam = date.today()
-                         print("Buku berhasil dipinjam")
-                         riwayat.append ({
-                         "ID": id_anggota,
-                         "ID Buku": id_buku,
-                         "tgl_pinjam": tgl_pinjam 
-                        })
-             else: print("judul buku tidak ditemukan, cari kembali")
-             continue
-         break
+                 buku_ditemukan = (id_buku, buku)
+                 break 
+         if not buku_ditemukan:
+             print("Buku tidak ditemukan, coba lagi")
+             continue 
          
+         id_buku, buku = buku_ditemukan 
+         if buku["stok"] <= 0:
+             print("Stok buku habis")
+             continue 
+         
+         masih_dipinjam = False
+         for data in riwayat:
+             if (data["anggota"] == id_anggota
+                 and data["buku"] == id_buku
+                 and data["tgl_kembali"] is None):
+                 masih_dipinjam = True
+                 break 
+         if masih_dipinjam:
+             print("Anda belum mengembalikan buku ini, tidak boleh pinjam lagi")
+             break
+     
+         #proses peminjaman
+         member["peminjaman"] = member.get("peminjaman", 0) + 1
+         buku["stok"] -= 1
+         tgl_pinjam = date.today()
+         riwayat.append({
+            "anggota": id_anggota,
+            "buku": id_buku,
+            "tgl_pinjam": tgl_pinjam,
+            "tgl_kembali": None,
+                        })
+         print(f"buku {buku['judul']} berhasil di pinjam")
+         break
 
 def pengembalian_buku():
-    print("IYA SABAR")
-        
+    tgl_kembali = None 
+    while True:
+         anggota_ditemukan = None 
+         nama = input("Masukkan nama member: ")
+         for id_anggota, member in anggota.items():
+             if nama == member["nama"]:
+                 print("Data anggota ditemukan")
+                 anggota_ditemukan = (id_anggota, member)
+                 break 
+         if not anggota_ditemukan:
+            print("Data anggota tidak ditemukan")
+            continue
+         id_anggota, member = anggota_ditemukan 
+         break
+    while True: 
+         kode_ditemukan = None
+         buku_ditemukan = None 
+         judul_buku = input("Masukkan judul buku yang ingin dikembalikan: ")
+         for id_buku, buku in daftar_buku.items():
+             if judul_buku == buku["judul"]:
+                kode_ditemukan = id_buku 
+                buku_ditemukan = buku 
+                break 
+         if not kode_ditemukan:
+             print("Buku tidak ditemukan")
+             continue 
+         
+         #cek riwayat 
+         ditemukan = False 
+         for data in riwayat: 
+             if data["buku"] == kode_ditemukan and data["anggota"] == id_anggota: 
+                 if data["tgl_kembali"] is not None:
+                     print("buku telah dikembalikan")
+                     ditemukan = True 
+                     break 
+                 
+                 data["tgl_kembali"] = date.today()
+                 tgl_kembali = data["tgl_kembali"]
+                 tgl_pinjam = data["tgl_pinjam"]
+                 lama_peminjaman = (tgl_kembali - tgl_pinjam).days 
+                 print(f"Tanggal Peminjaman: ", tgl_pinjam)
+                 print(f"Tanggal Pengembalian: ", tgl_kembali)
+                 print(f"Lama peminjaman: {lama_peminjaman} hari")
+                 
+                 if lama_peminjaman > 6:
+                     denda = (lama_peminjaman - 6) * 1000
+                     print(f"Anda telat mengembalikan, wajib membayar denda sebesar Rp.{denda}") 
+                 else:
+                     print("Buku berhasil di kembalikan")
+                     break 
+                 
+                 buku["stok"] += 1
+                 member["peminjaman"] -= 1
+                 
+                
+
 fitur()
