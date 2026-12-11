@@ -19,7 +19,7 @@ def fitur():
         elif pilih == 3: 
             daftar_peminjaman()
         elif pilih == 4:
-            print("OTW")#laporan()
+            laporan()
         else:
             print("Pilihan tidak tersedia, silahkan ulang")
 
@@ -93,15 +93,16 @@ def manajemen_anggota():
              anggota[nomor_id] = {
                 "nama" : nama_member,
                 "telepon" : no_member,
-                "peminjaman": peminjaman, 
+                "peminjaman": 0, 
              }
          elif pilih == 2:
-             print("-" * 40)
-             print(f'|{"No":<3}|{"Nama":<15}|{"Telepon":<15}|{data["peminjaman"]:<10}')
-             print("-" * 40)
-             for no, (id_anggota, data) in enumerate(anggota.items(), start=1):
-                 print(f"|{no:<3}|{data['nama']:<15}|{data['telepon']:<15}|{data['peminjaman']:<10}")
-                 print("-" * 40)
+             print("-" * 45)
+             print(f'|{"No":<3}|{"Nama":<15}|{"Telepon":<15}|{"Peminjaman":<10}|')
+             print("-" * 45)
+             for no, item in enumerate(anggota.items(), start=1):
+                 id_anggota, data = item
+                 print(f"|{no:<3}|{data['nama']:<15}|{data['telepon']:<15}|{data['peminjaman']:<10}|")
+                 print("-" * 45)
          elif pilih == 3:
              print("Anda berhasil keluar")
              break 
@@ -138,11 +139,15 @@ def tambah():
     buku_baru = input("Masukkan nama buku: ")
     penulis_baru = input("Masukkan nama penulis: ")
     while True:
-         try: 
-            tahun_baru = int(input("Masukkan tahun terbit: "))
-         except ValueError:
-             print("Anda hanya dapat memasukkan angka")
-             continue 
+         tahun_baru = input("Masukkan tahun terbit: ")
+         if not tahun_baru.isdigit():
+             print("anda hanya bisa memasukan angka")
+         if len(tahun_baru) == 4:
+             print("data berhasil di input")
+             break 
+         else:
+             print("Anda hanya bisa memasukkan 4 digit angka")
+             continue
          break 
     while True: 
          try:
@@ -220,7 +225,7 @@ def hapus_buku():
          
 riwayat = [
     {"anggota": "M001", "buku": "B001",
-     "tgl_pinjam": datetime.strptime("01-12-2026", "%d-%m-%Y").date(), "tgl_kembali": None},]
+     "tgl_pinjam": datetime.strptime("01-12-2026", "%d-%m-%Y").date(), "tgl_kembali": None, "denda": None},]
 def peminjaman_buku():
     while True:
          anggota_ditemukan = None 
@@ -234,7 +239,7 @@ def peminjaman_buku():
              print("Tidak ditemukan, coba lagi")
              continue 
          id_anggota, member = anggota_ditemukan 
-         if member.get("peminjaman", 0) >=3:
+         if member.get("peminjaman", 0) >= 3:
              print("Peminjaman telah mencapai batas (3 buku)")
              continue 
          break 
@@ -276,11 +281,14 @@ def peminjaman_buku():
             "buku": id_buku,
             "tgl_pinjam": tgl_pinjam,
             "tgl_kembali": None,
+            "denda": None, 
                         })
          print(f"buku {buku['judul']} berhasil di pinjam")
          break
 
+denda = {}
 def pengembalian_buku():
+    global denda
     tgl_kembali = None 
     while True:
          anggota_ditemukan = None 
@@ -325,16 +333,83 @@ def pengembalian_buku():
                  print(f"Tanggal Pengembalian: ", tgl_kembali)
                  print(f"Lama peminjaman: {lama_peminjaman} hari")
                  
-                 if lama_peminjaman > 6:
-                     denda = (lama_peminjaman - 6) * 1000
-                     print(f"Anda telat mengembalikan, wajib membayar denda sebesar Rp.{denda}") 
+                 if lama_peminjaman > 7:
+                     besar_denda = (lama_peminjaman - 7) * 1000
+                     print(f"Anda telat mengembalikan, wajib membayar denda sebesar Rp.{besar_denda}") 
+                     if nama in denda:
+                         denda[nama] += besar_denda
+                     else: 
+                         denda[nama] = besar_denda
                  else:
                      print("Buku berhasil di kembalikan")
                      break 
                  
-                 buku["stok"] += 1
-                 member["peminjaman"] -= 1
+             buku["stok"] += 1
+             member["peminjaman"] -= 1
+         if ditemukan: 
+             break 
                  
-                
+def laporan():
+    while True: 
+         print("=== INFORMASI LAINNYA ===")
+         print("1. 5 Buku paling sering di pinjam")
+         print("2. Daftar anggota yang sedang meminjam")
+         print("3. Total denda yang terkumpul")
+         print("4. Keluar dari menu")
+         pilih = int(input("Masukkan pilihan (1-4): "))
+         if pilih == 1:
+             buku_favorit()
+         elif pilih == 2:
+             daftar_peminjam()
+         elif pilih == 3:
+             total_denda()
+         elif pilih == 4:
+             break  
+         else:
+             print("Pilihan tidak tersedia, coba lagi")
+             continue 
+
+def buku_favorit():
+    hitung = {}
+    for data in riwayat:
+        buku = data["buku"]
+        if buku in hitung:
+            hitung[buku] += 1
+        else:
+            hitung[buku] = 1
+    daftar_urutan = sorted(hitung.items(), key=lambda x: x[1], reverse=True)
+    
+    print("\n" + "="*65)
+    print("5 BUKU PALING SERING DIPINJAM")
+    print("="*65)
+    print(f"| {'Rank':<4} | {'ID Buku':<10} | {'Judul Buku':<20} | {'Total Pinjam':<15} |")
+    print("-"*65)
+    for no, (id_buku, jumlah) in enumerate(daftar_urutan[:5], start=1):
+         judul = daftar_buku[id_buku]["judul"] 
+         print(f"| {no:<4} | {id_buku:<10} | {judul:<20} | {jumlah:<15} |")
+         print("-"*50)
+
+def daftar_peminjam():
+    for no, data in enumerate (riwayat, start=1):
+        print("-" * 59)
+        print("=== DATA PEMINJAMAN ===")
+        print("-" * 59)
+        print(f"| {'No':<4} | {'ID Member':<12} | {'Nama':<15} | {'Jumlah Pinjam':<15} |")
+        print("-" * 59)
+        id_anggota = data["anggota"]
+        data_anggota = anggota[id_anggota]
+        nama = data_anggota["nama"]
+        peminjaman = data_anggota["peminjaman"]
+        print(f"| {no:<4} | {id_anggota:<12} | {nama:<15} | {peminjaman:<15} |")
+        print("-" * 59)
+        
+def total_denda():
+    print("="*44)
+    print("TOTAL DENDA ANGGOTA")
+    print("="*44)
+    print(f"| {'No':<4} | {'Nama':<15} | {'Denda':<15} |")
+    print("-"*44)
+    for no, (nama, besar_denda) in enumerate (denda.items(), start=1):
+        print(f"| {no:<4} | {nama:<15} | {besar_denda:<15} |")
 
 fitur()
